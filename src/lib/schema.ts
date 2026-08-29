@@ -1,5 +1,6 @@
 import { BRAND, PARENT_URL, SITE_URL, absolute } from "./seo";
 import type { QrType } from "./qr/types";
+import type { Variant } from "./variants";
 
 /** Wraps a set of nodes in the single @graph every page emits. */
 export const graph = (nodes: object[]) => ({
@@ -93,4 +94,28 @@ export const breadcrumbSchema = (trail: { name: string; path: string }[]) => ({
     name: t.name,
     item: absolute(t.path),
   })),
+});
+
+/**
+ * The generator, as reached from one of its intent pages.
+ *
+ * A separate node rather than a reuse of `generatorSchema` for one reason:
+ * the @id has to be the variant's own URL. Two pages emitting the same @id
+ * tell Google they are the same thing, which is precisely the claim these
+ * pages must not make about themselves.
+ */
+export const variantGeneratorSchema = (variant: Variant) => ({
+  "@type": "WebApplication",
+  "@id": `${absolute(`/${variant.slug}`)}#app`,
+  name: `${variant.h1} — ${BRAND}`,
+  url: absolute(`/${variant.slug}`),
+  description: variant.description,
+  applicationCategory: "DesignApplication",
+  operatingSystem: "Any — runs in a web browser",
+  browserRequirements: "Requires JavaScript",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+  featureList: variant.type.steps,
+  publisher: { "@id": `${PARENT_URL}/#organization` },
+  isPartOf: { "@id": `${absolute(`/${variant.type.slug}`)}#app` },
 });
